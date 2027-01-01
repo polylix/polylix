@@ -27,6 +27,11 @@ required_files=(
   "package.json"
   "docs/decisions/0001-monorepo.md"
   "docs/decisions/0002-shared-specification.md"
+  "spec/RUNNER_CONTRACT.md"
+  "spec/schema/case-file.schema.json"
+  "spec/schema/conformance-report.schema.json"
+  "scripts/requirements-spec.txt"
+  "scripts/validate-spec.py"
 )
 
 for file in "${required_files[@]}"; do

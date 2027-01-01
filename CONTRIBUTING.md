@@ -52,7 +52,10 @@ Do not introduce ecosystem-specific behavioral divergence without an explicit de
 
 ## Testing & Code Quality
 
-- Run `make check` for repository foundation checks.
+- Set up the Python specification validator once in a local virtual environment:
+  `python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary=:all: -r scripts/requirements-spec.txt`
+- Run `make check` for repository foundation and shared specification conformance checks (`check-structure` and `check-spec`).
+- Future runtime conformance runners (PHP, Rust, Go, and JavaScript/TypeScript) must follow [spec/RUNNER_CONTRACT.md](spec/RUNNER_CONTRACT.md) and emit reports conforming to [spec/schema/conformance-report.schema.json](spec/schema/conformance-report.schema.json).
 - Once language packages are implemented, each package must pass its ecosystem formatter, linter/static analysis, and test suite.
 - Follow the formatting conventions in `.editorconfig` and `.gitattributes`.
 - Do not weaken linting, static analysis, or CI checks to make a change pass.

@@ -1,15 +1,21 @@
-.PHONY: help check check-structure check-json
+.PHONY: help check check-structure check-spec check-json
+
+PYTHON := $(shell if [ -x .venv/bin/python3 ]; then printf '%s' .venv/bin/python3; else printf '%s' python3; fi)
 
 help:
 	@printf "Available targets:\n"
-	@printf "  make check            Run all repository foundation checks\n"
+	@printf "  make check            Run all repository foundation and specification checks\n"
 	@printf "  make check-structure  Run scripts/check-repo.sh\n"
+	@printf "  make check-spec       Validate Draft 2020-12 schemas, fixtures, and conformance cases\n"
 	@printf "  make check-json       Validate JSON files in the repository\n"
 
-check: check-structure
+check: check-structure check-spec
 
 check-structure:
 	@./scripts/check-repo.sh
+
+check-spec:
+	@$(PYTHON) scripts/validate-spec.py
 
 check-json:
 	@set -e; \
