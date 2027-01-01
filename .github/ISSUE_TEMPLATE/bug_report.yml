@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a bug in Polylix tooling, specification, or a package.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. For security vulnerabilities, please use GitHub Security Advisories instead (see `SECURITY.md`).
+
+  - type: dropdown
+    id: ecosystem
+    attributes:
+      label: Affected Area
+      options:
+        - Repository / CI / Docs
+        - Shared Specification
+        - PHP (Laravel)
+        - Rust
+        - Go
+        - JavaScript (Core / React / Vue / Svelte)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear summary of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps or commands to reproduce the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true

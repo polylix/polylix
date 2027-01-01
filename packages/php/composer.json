@@ -1,0 +1,10 @@
+{
+    "name": "polylix/laravel",
+    "authors": [
+        {
+            "name": "TouwfiQ Meghlaoui",
+            "email": "touwfiqdev@gmail.com"
+        }
+    ],
+    "require": {}
+}

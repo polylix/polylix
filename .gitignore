@@ -1,0 +1,50 @@
+# PHP & Composer
+/vendor/
+packages/php/vendor/
+.phpunit.result.cache
+composer.phar
+
+# Rust & Cargo
+/target/
+packages/rust/target/
+**/*.rs.bk
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+
+# Node.js & npm
+node_modules/
+dist/
+build/
+coverage/
+.npm/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDEs & editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Operating systems
+.DS_Store
+Thumbs.db

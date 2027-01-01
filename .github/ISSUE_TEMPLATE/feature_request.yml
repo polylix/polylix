@@ -1,0 +1,41 @@
+name: Feature / Spec Proposal
+description: Propose a new feature, convention, or change to the shared localization specification.
+title: "proposal: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Shared Specification
+        - Architecture / Monorepo
+        - PHP (Laravel)
+        - Rust
+        - Go
+        - JavaScript (Core / React / Vue / Svelte)
+        - Documentation / Tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this proposal solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected behavior or change.
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Cross-Ecosystem Impact
+      description: Note whether this affects PHP, Rust, Go, JavaScript, or the shared specification.
