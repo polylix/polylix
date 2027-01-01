@@ -1,0 +1,58 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "missing-keys",
+  "cases": [
+    {
+      "id": "missing-key-lenient",
+      "description": "Missing key in lenient mode returns canonical key and emits MISSING_KEY diagnostic",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:does.not.exist" },
+      "expected": {
+        "value": "common:does.not.exist",
+        "resolvedLocale": "en",
+        "sourceLocale": null,
+        "diagnostics": [{ "code": "MISSING_KEY", "namespace": "common", "key": "does.not.exist" }]
+      }
+    },
+    {
+      "id": "missing-key-strict",
+      "description": "Missing key in strict mode halts with MISSING_KEY error",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:does.not.exist" },
+      "expectedError": { "code": "MISSING_KEY", "namespace": "common", "key": "does.not.exist" }
+    },
+    {
+      "id": "missing-namespace-lenient",
+      "description": "Missing namespace in lenient mode returns canonical key and emits MISSING_NAMESPACE diagnostic",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "billing:invoice.total" },
+      "expected": {
+        "value": "billing:invoice.total",
+        "resolvedLocale": "en",
+        "sourceLocale": null,
+        "diagnostics": [{ "code": "MISSING_NAMESPACE", "namespace": "billing", "key": "invoice.total" }]
+      }
+    }
+  ]
+}

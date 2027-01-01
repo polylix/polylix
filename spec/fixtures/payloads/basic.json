@@ -1,0 +1,66 @@
+{
+  "specVersion": "0.1.0",
+  "payloadVersion": 1,
+  "locale": "fr-CA",
+  "fallbackLocales": [
+    "fr",
+    "en"
+  ],
+  "availableLocales": [
+    {
+      "code": "en",
+      "direction": "ltr"
+    },
+    {
+      "code": "fr-CA",
+      "direction": "ltr"
+    },
+    {
+      "code": "ar",
+      "direction": "rtl"
+    }
+  ],
+  "direction": "ltr",
+  "defaultNamespace": "common",
+  "translations": {
+    "fr-CA": {
+      "common": {
+        "greeting": "Allô, :name !"
+      }
+    },
+    "fr": {
+      "common": {
+        "greeting": "Bonjour, :name !",
+        "shared_fr": "De fr",
+        "items": {
+          "$plural": {
+            "one": ":count élément",
+            "many": ":count d'éléments",
+            "other": ":count éléments"
+          }
+        }
+      }
+    },
+    "en": {
+      "common": {
+        "greeting": "Hello, :name!",
+        "empty": "",
+        "fallback_only": "Available in English",
+        "items": {
+          "$plural": {
+            "=0": "No items",
+            "=-1": "Minus one item",
+            "one": ":count item",
+            "other": ":count items"
+          }
+        }
+      },
+      "auth": {
+        "login": {
+          "title": "Sign in",
+          "submit": "Continue"
+        }
+      }
+    }
+  }
+}

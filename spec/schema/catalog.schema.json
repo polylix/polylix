@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polylix.dev/spec/0.1.0/catalog.schema.json",
+  "title": "Polylix Translation Catalog",
+  "description": "Schema for a single (locale, namespace) Polylix JSON translation catalog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "locale",
+    "namespace",
+    "messages"
+  ],
+  "properties": {
+    "specVersion": {
+      "$ref": "#/$defs/semver"
+    },
+    "locale": {
+      "$ref": "#/$defs/localeTag"
+    },
+    "namespace": {
+      "$ref": "#/$defs/keySegment"
+    },
+    "messages": {
+      "$ref": "#/$defs/messageMap"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "localeTag": {
+      "type": "string",
+      "description": "Canonical Polylix Locale Tag Profile v0.1 identifier.",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*$"
+    },
+    "keySegment": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "pluralObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$plural"
+      ],
+      "properties": {
+        "$plural": {
+          "type": "object",
+          "required": [
+            "other"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(zero|one|two|few|many|other)$": {
+              "type": "string"
+            },
+            "^=-?(0|[1-9][0-9]*)(\\.[0-9]+)?$": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "messageValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/pluralObject"
+        },
+        {
+          "$ref": "#/$defs/messageMap"
+        }
+      ]
+    },
+    "messageMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z0-9_-]+$": {
+          "$ref": "#/$defs/messageValue"
+        }
+      }
+    }
+  }
+}

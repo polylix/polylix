@@ -1,0 +1,48 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "direction",
+  "cases": [
+    {
+      "id": "dir-default-ltr",
+      "description": "English defaults to ltr",
+      "context": { "directionOverrides": {} },
+      "input": { "locale": "en" },
+      "expected": { "direction": "ltr" }
+    },
+    {
+      "id": "dir-language-rtl",
+      "description": "Arabic defaults to rtl via language subtag table",
+      "context": { "directionOverrides": {} },
+      "input": { "locale": "ar" },
+      "expected": { "direction": "rtl" }
+    },
+    {
+      "id": "dir-script-overrides-language-ltr",
+      "description": "Latin script subtag overrides Kurdish default rtl direction",
+      "context": { "directionOverrides": {} },
+      "input": { "locale": "ku-Latn" },
+      "expected": { "direction": "ltr" }
+    },
+    {
+      "id": "dir-script-rtl",
+      "description": "Arabic script subtag yields rtl even for otherwise ltr language",
+      "context": { "directionOverrides": {} },
+      "input": { "locale": "az-Arab" },
+      "expected": { "direction": "rtl" }
+    },
+    {
+      "id": "dir-explicit-app-override",
+      "description": "Explicit application override takes highest precedence",
+      "context": { "directionOverrides": { "en": "rtl" } },
+      "input": { "locale": "en" },
+      "expected": { "direction": "rtl" }
+    },
+    {
+      "id": "dir-invalid-override-value",
+      "description": "Invalid direction override value fails configuration validation",
+      "context": { "directionOverrides": { "en": "ttb" } },
+      "input": { "locale": "en" },
+      "expectedError": { "code": "INVALID_DIRECTION" }
+    }
+  ]
+}

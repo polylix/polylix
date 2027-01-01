@@ -1,0 +1,80 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "fallback",
+  "cases": [
+    {
+      "id": "fallback-overlapping-chain",
+      "description": "fr-CA expands completely to fr before fallbackLocales fr-FR",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr", "fr-CA", "fr-FR"],
+        "fallbackLocales": ["fr-FR", "en"],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["fr/common.json", "fr-CA/common.json", "en/common.json"],
+      "input": { "locale": "fr-CA", "key": "common:shared_fr" },
+      "expected": {
+        "value": "De fr",
+        "resolvedLocale": "fr-CA",
+        "sourceLocale": "fr",
+        "candidateChain": ["fr-CA", "fr", "fr-FR", "en"],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fallback-locale-not-in-supported",
+      "description": "Configured fallback locale is expanded directly even when absent from supportedLocales",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr-CA"],
+        "fallbackLocales": ["fr", "en"],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["fr/common.json", "fr-CA/common.json", "en/common.json"],
+      "input": { "locale": "fr-CA", "key": "common:shared_fr" },
+      "expected": {
+        "value": "De fr",
+        "resolvedLocale": "fr-CA",
+        "sourceLocale": "fr",
+        "candidateChain": ["fr-CA", "fr", "en"],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fallback-to-configured-english",
+      "description": "Key missing in fr-CA and fr falls back to en",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr-CA"],
+        "fallbackLocales": ["fr", "en"],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["fr/common.json", "fr-CA/common.json", "en/common.json"],
+      "input": { "locale": "fr-CA", "key": "common:fallback_only" },
+      "expected": {
+        "value": "Available in English",
+        "resolvedLocale": "fr-CA",
+        "sourceLocale": "en",
+        "candidateChain": ["fr-CA", "fr", "en"],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fallback-namespace-outside-chain",
+      "description": "Namespace loaded only outside candidateChain reports MISSING_NAMESPACE, not MISSING_KEY",
+      "context": {
+        "defaultLocale": "fr",
+        "supportedLocales": ["fr", "en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["fr/common.json", "en/auth.json"],
+      "input": { "locale": "fr", "key": "auth:login.title" },
+      "expectedError": { "code": "MISSING_NAMESPACE" }
+    }
+  ]
+}

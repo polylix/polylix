@@ -1,0 +1,176 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "interpolation",
+  "cases": [
+    {
+      "id": "interp-basic",
+      "description": "Basic named placeholder replacement",
+      "context": { "mode": "lenient" },
+      "input": { "template": ":name", "params": { "name": "Ada" } },
+      "expected": { "value": "Ada", "diagnostics": [] }
+    },
+    {
+      "id": "interp-single-pass",
+      "description": "Replacement values containing placeholder syntax are not re-scanned",
+      "context": { "mode": "lenient" },
+      "input": { "template": "Hello, :name!", "params": { "name": ":other", "other": "NO" } },
+      "expected": { "value": "Hello, :other!", "diagnostics": [] }
+    },
+    {
+      "id": "interp-greedy-name",
+      "description": "Overlapping names match greedily",
+      "context": { "mode": "lenient" },
+      "input": { "template": "Hi :user_name (:user)", "params": { "user": "A", "user_name": "B" } },
+      "expected": { "value": "Hi B (A)", "diagnostics": [] }
+    },
+    {
+      "id": "interp-empty-string-value",
+      "description": "Empty string parameter replaces placeholder cleanly without diagnostics",
+      "context": { "mode": "strict" },
+      "input": { "template": "Val=[:x]", "params": { "x": "" } },
+      "expected": { "value": "Val=[]", "diagnostics": [] }
+    },
+    {
+      "id": "interp-escape-single",
+      "description": "Single backslash escapes placeholder token",
+      "context": { "mode": "lenient" },
+      "input": { "template": "\\:name", "params": { "name": "Ada" } },
+      "expected": { "value": ":name", "diagnostics": [] }
+    },
+    {
+      "id": "interp-backslash-before-token",
+      "description": "Two backslashes emit one literal backslash and interpolate token",
+      "context": { "mode": "lenient" },
+      "input": { "template": "\\\\:name", "params": { "name": "Ada" } },
+      "expected": { "value": "\\Ada", "diagnostics": [] }
+    },
+    {
+      "id": "interp-backslash-triple-literal",
+      "description": "Three backslashes emit one literal backslash and escaped :name",
+      "context": { "mode": "lenient" },
+      "input": { "template": "\\\\\\:name", "params": { "name": "Ada" } },
+      "expected": { "value": "\\:name", "diagnostics": [] }
+    },
+    {
+      "id": "interp-backslash-quad-interp",
+      "description": "Four backslashes emit two literal backslashes and interpolate token",
+      "context": { "mode": "lenient" },
+      "input": { "template": "\\\\\\\\:name", "params": { "name": "Ada" } },
+      "expected": { "value": "\\\\Ada", "diagnostics": [] }
+    },
+    {
+      "id": "interp-backslash-before-double-colon",
+      "description": "Backslashes before literal :: are preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "\\\\::name", "params": { "name": "Ada" } },
+      "expected": { "value": "\\\\::name", "diagnostics": [] }
+    },
+    {
+      "id": "interp-double-colon-name",
+      "description": "Double-colon is always literal without inspecting second colon",
+      "context": { "mode": "lenient" },
+      "input": { "template": "::name", "params": { "name": "Ada" } },
+      "expected": { "value": "::name", "diagnostics": [] }
+    },
+    {
+      "id": "interp-triple-colon-name",
+      "description": "First two colons emit literal ::, third colon begins :name",
+      "context": { "mode": "lenient" },
+      "input": { "template": ":::name", "params": { "name": "Ada" } },
+      "expected": { "value": "::Ada", "diagnostics": [] }
+    },
+    {
+      "id": "interp-quad-colon-name",
+      "description": "Four colons emit two literal double-colons",
+      "context": { "mode": "lenient" },
+      "input": { "template": "::::name", "params": { "name": "Ada" } },
+      "expected": { "value": "::::name", "diagnostics": [] }
+    },
+    {
+      "id": "interp-rust-scope",
+      "description": "Rust scope syntax is preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "std::vec", "params": {} },
+      "expected": { "value": "std::vec", "diagnostics": [] }
+    },
+    {
+      "id": "interp-php-scope",
+      "description": "PHP static scope syntax is preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "App::Models::User", "params": {} },
+      "expected": { "value": "App::Models::User", "diagnostics": [] }
+    },
+    {
+      "id": "interp-trailing-single-backslash",
+      "description": "Trailing single backslash is preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "path\\", "params": {} },
+      "expected": { "value": "path\\", "diagnostics": [] }
+    },
+    {
+      "id": "interp-trailing-double-backslash",
+      "description": "Trailing double backslash is preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "path\\\\", "params": {} },
+      "expected": { "value": "path\\\\", "diagnostics": [] }
+    },
+    {
+      "id": "interp-windows-path",
+      "description": "Windows path backslashes are preserved verbatim",
+      "context": { "mode": "lenient" },
+      "input": { "template": "C:\\Users\\name\\file", "params": { "name": "Ada" } },
+      "expected": { "value": "C:\\Users\\name\\file", "diagnostics": [] }
+    },
+    {
+      "id": "interp-backslash-non-token",
+      "description": "Backslashes before non-identifier colon sequence are untouched",
+      "context": { "mode": "lenient" },
+      "input": { "template": "a\\\\:123", "params": {} },
+      "expected": { "value": "a\\\\:123", "diagnostics": [] }
+    },
+    {
+      "id": "interp-missing-lenient",
+      "description": "Missing placeholder preserved with MISSING_PLACEHOLDER diagnostic in lenient mode",
+      "context": { "mode": "lenient" },
+      "input": { "template": "Hi :name!", "params": {} },
+      "expected": {
+        "value": "Hi :name!",
+        "diagnostics": [{ "code": "MISSING_PLACEHOLDER", "placeholder": "name" }]
+      }
+    },
+    {
+      "id": "interp-missing-strict",
+      "description": "Missing placeholder halts with MISSING_PLACEHOLDER in strict mode",
+      "context": { "mode": "strict" },
+      "input": { "template": "Hi :name!", "params": {} },
+      "expectedError": { "code": "MISSING_PLACEHOLDER", "placeholder": "name" }
+    },
+    {
+      "id": "interp-null-treated-as-missing",
+      "description": "Null placeholder value triggers MISSING_PLACEHOLDER",
+      "context": { "mode": "lenient" },
+      "input": { "template": "Hi :name!", "params": { "name": null } },
+      "expected": {
+        "value": "Hi :name!",
+        "diagnostics": [{ "code": "MISSING_PLACEHOLDER", "placeholder": "name" }]
+      }
+    },
+    {
+      "id": "interp-invalid-value-lenient",
+      "description": "Non-scalar placeholder preserved with INVALID_PLACEHOLDER_VALUE diagnostic in lenient mode",
+      "context": { "mode": "lenient" },
+      "input": { "template": "Hi :name!", "params": { "name": {} } },
+      "expected": {
+        "value": "Hi :name!",
+        "diagnostics": [{ "code": "INVALID_PLACEHOLDER_VALUE", "placeholder": "name" }]
+      }
+    },
+    {
+      "id": "interp-invalid-value-strict",
+      "description": "Non-scalar placeholder halts with INVALID_PLACEHOLDER_VALUE in strict mode",
+      "context": { "mode": "strict" },
+      "input": { "template": "Hi :name!", "params": { "name": {} } },
+      "expectedError": { "code": "INVALID_PLACEHOLDER_VALUE", "placeholder": "name" }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "lookup",
+  "cases": [
+    {
+      "id": "lookup-qualified-nested",
+      "description": "Qualified namespace:path key resolves nested value",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["en/auth.json"],
+      "input": { "locale": "en", "key": "auth:login.title" },
+      "expected": {
+        "value": "Sign in",
+        "resolvedLocale": "en",
+        "sourceLocale": "en",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lookup-unqualified-default-namespace",
+      "description": "Unqualified key resolves using defaultNamespace",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "lenient"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "nav.home" },
+      "expected": {
+        "value": "Home",
+        "resolvedLocale": "en",
+        "sourceLocale": "en",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lookup-empty-string-present",
+      "description": "Empty string value is a valid present translation and does not fall back",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:empty" },
+      "expected": {
+        "value": "",
+        "resolvedLocale": "en",
+        "sourceLocale": "en",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lookup-invalid-key-empty-segment",
+      "description": "Consecutive dots in lookup key are rejected as INVALID_KEY",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:nav..home" },
+      "expectedError": { "code": "INVALID_KEY" }
+    }
+  ]
+}

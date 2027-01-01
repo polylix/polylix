@@ -1,0 +1,22 @@
+{
+  "specVersion": "0.1.0",
+  "locale": "en",
+  "namespace": "common",
+  "messages": {
+    "greeting": "Hello, :name!",
+    "empty": "",
+    "fallback_only": "Available in English",
+    "nav": {
+      "home": "Home",
+      "about": "About"
+    },
+    "items": {
+      "$plural": {
+        "=0": "No items",
+        "=-1": "Minus one item",
+        "one": ":count item",
+        "other": ":count items"
+      }
+    }
+  }
+}
