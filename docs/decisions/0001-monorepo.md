@@ -34,7 +34,7 @@ Polylix uses a single development monorepo (`polylix/polylix`) containing:
 Source code remains in this monorepo. Independent ecosystem releases are planned as follows:
 
 - **PHP:** Composer / Packagist. *(Constraint to validate: Packagist typically expects a package repository root or read-only subtree split mirror.)*
-- **Rust:** crates.io from `packages/rust`. *(Note: rename placeholder crate name `rust` before publication.)*
+- **Rust:** crates.io from `packages/rust`.
 - **Go:** Go modules using module path `github.com/polylix/polylix/packages/go` with subdirectory release tags (`packages/go/vX.Y.Z`).
 - **JavaScript:** npm workspaces under `packages/javascript/*` publishing scoped packages independently (e.g., core, react, vue, svelte).
 
