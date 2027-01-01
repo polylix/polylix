@@ -142,5 +142,5 @@ Runners emit a UTF-8 JSON report conforming to [`spec/schema/conformance-report.
 
 ### 5.4 Report Validity vs. Runner Exit Code
 
-- A report with `failed > 0` can still be a **valid conformance report**; `scripts/validate-spec.py --validate-report <path>` exits `0` as long as schema and semantic invariants hold.
+- A report with `failed > 0` can still be a **valid conformance report**; `npm --prefix tools/spec-validator run validate:report -- <path>` exits `0` as long as schema and semantic invariants hold.
 - The **runner itself** MUST exit `0` only when `summary.failed == 0` and no unexpected runner error occurred, and non-zero otherwise.
