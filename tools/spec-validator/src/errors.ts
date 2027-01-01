@@ -35,9 +35,9 @@ const HEADER_CLDR_VERSION_RE = /^\s*-\s*\*\*CLDR Baseline:\*\*\s*Unicode CLDR `(
 const HEADER_ALIAS_VERSION_RE = /^\s*-\s*\*\*Locale Alias Map Version:\*\*\s*`(\d+)`/m;
 
 export interface SpecMetadata {
-  specVersion?: string;
-  cldrVersion?: string;
-  aliasMapVersion?: number;
+  specVersion: string;
+  cldrVersion: string;
+  aliasMapVersion: number;
 }
 
 export type JsonLoadResult =
@@ -106,27 +106,42 @@ export function loadJson(filePath: string, errors: string[]): JsonLoadResult {
   return { ok: true, value: parsed };
 }
 
-export function parseSpecMetadata(errors: string[]): SpecMetadata {
-  const meta: SpecMetadata = {};
+export function parseSpecMetadata(errors: string[]): SpecMetadata | null {
   if (!existsSync(SPEC_DOC)) {
     errors.push(`${rel(SPEC_DOC)}: file missing`);
-    return meta;
+    return null;
   }
 
   const text = readFileSync(SPEC_DOC, "utf8");
   const specMatch = HEADER_SPEC_VERSION_RE.exec(text);
-  if (specMatch?.[1]) {
-    meta.specVersion = specMatch[1];
-  }
   const cldrMatch = HEADER_CLDR_VERSION_RE.exec(text);
-  if (cldrMatch?.[1]) {
-    meta.cldrVersion = cldrMatch[1];
-  }
   const aliasMatch = HEADER_ALIAS_VERSION_RE.exec(text);
-  if (aliasMatch?.[1]) {
-    meta.aliasMapVersion = Number.parseInt(aliasMatch[1], 10);
+
+  let valid = true;
+  const specVersion = specMatch?.[1];
+  if (!specVersion || !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(specVersion)) {
+    errors.push(`${rel(SPEC_DOC)}: missing or malformed 'Specification Version' header (expected SemVer)`);
+    valid = false;
   }
-  return meta;
+
+  const cldrVersion = cldrMatch?.[1]?.trim();
+  if (!cldrVersion) {
+    errors.push(`${rel(SPEC_DOC)}: missing or malformed 'CLDR Baseline' header`);
+    valid = false;
+  }
+
+  const aliasRaw = aliasMatch?.[1];
+  const aliasMapVersion = aliasRaw !== undefined ? Number.parseInt(aliasRaw, 10) : Number.NaN;
+  if (!Number.isSafeInteger(aliasMapVersion) || aliasMapVersion < 1) {
+    errors.push(`${rel(SPEC_DOC)}: missing or malformed 'Locale Alias Map Version' header (expected positive integer)`);
+    valid = false;
+  }
+
+  if (!valid || !specVersion || !cldrVersion) {
+    return null;
+  }
+
+  return { specVersion, cldrVersion, aliasMapVersion };
 }
 
 /**

@@ -102,8 +102,14 @@ export function validateCatalogFixtures(registry: SchemaRegistry, errors: string
 
 /**
  * Validate payload semantic invariants from SPECIFICATION.md §3.5 and §4.2.
- * Static baseline payload fixtures do not declare application-level directionOverrides;
- * optional overrides can be supplied when validating application payloads.
+ *
+ * Always checks structural consistency:
+ * - Normalized `availableLocales[].code` uniqueness (DUPLICATE_LOCALE).
+ * - If active `locale` appears in `availableLocales`, its direction matches top-level `direction`.
+ *
+ * Algorithmic direction checks against default script/language tables run ONLY when
+ * `directionOverrides` is explicitly provided, because SPECIFICATION.md §4.1 allows
+ * application-level overrides to take precedence over defaults.
  */
 export function validatePayloadSemantics(
   data: Record<string, unknown>,
@@ -134,11 +140,13 @@ export function validatePayloadSemantics(
     }
     seenCodes.set(canonical, direction);
 
-    const expectedDir = resolveDirection(canonical, directionOverrides);
-    if (direction !== expectedDir) {
-      errors.push(
-        `${label}:/availableLocales/${i}/direction: '${canonical}' has direction '${direction}', expected '${expectedDir}'`,
-      );
+    if (directionOverrides !== undefined) {
+      const expectedDir = resolveDirection(canonical, directionOverrides);
+      if (direction !== expectedDir) {
+        errors.push(
+          `${label}:/availableLocales/${i}/direction: '${canonical}' has direction '${direction}', expected '${expectedDir}'`,
+        );
+      }
     }
   }
 
@@ -146,11 +154,13 @@ export function validatePayloadSemantics(
   const activeDirection = data["direction"];
   if (typeof activeLocale === "string" && typeof activeDirection === "string") {
     const canonicalActive = normalizeLocaleTag(activeLocale);
-    const expectedActiveDir = resolveDirection(canonicalActive, directionOverrides);
-    if (activeDirection !== expectedActiveDir) {
-      errors.push(
-        `${label}:/direction: '${canonicalActive}' has direction '${activeDirection}', expected '${expectedActiveDir}'`,
-      );
+    if (directionOverrides !== undefined) {
+      const expectedActiveDir = resolveDirection(canonicalActive, directionOverrides);
+      if (activeDirection !== expectedActiveDir) {
+        errors.push(
+          `${label}:/direction: '${canonicalActive}' has direction '${activeDirection}', expected '${expectedActiveDir}'`,
+        );
+      }
     }
     const entryDir = seenCodes.get(canonicalActive);
     if (entryDir !== undefined && entryDir !== activeDirection) {

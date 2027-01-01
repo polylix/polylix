@@ -52,7 +52,7 @@ Do not introduce ecosystem-specific behavioral divergence without an explicit de
 
 ## Testing & Code Quality
 
-- Install the isolated specification validator dependencies once:
+- Install the isolated specification validator dependencies once (CI pins Node.js `22.24.0`; `engines.node` requires `>=22.0.0`):
   `npm --prefix tools/spec-validator ci`
 - Run `make check` for repository foundation and shared specification conformance checks (`check-structure` and `check-spec`).
 - Validate a conformance report with:

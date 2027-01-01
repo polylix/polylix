@@ -107,7 +107,7 @@ function validateErrorsSuiteCase(caseObj: Record<string, unknown>, caseLabel: st
 
 export function validateCaseFiles(
   registry: SchemaRegistry,
-  specMeta: SpecMetadata,
+  specMeta: SpecMetadata | null,
   errors: string[],
 ): CaseValidationResult {
   const knownCases = new Set<string>();
@@ -150,16 +150,20 @@ export function validateCaseFiles(
       continue;
     }
 
-    if (suite === "locale-resolution" && specMeta.aliasMapVersion !== undefined) {
-      if (loaded.value["aliasMapVersion"] !== specMeta.aliasMapVersion) {
+    if (specMeta !== null) {
+      if (loaded.value["specVersion"] !== specMeta.specVersion) {
+        errors.push(
+          `${label}:/specVersion: expected ${JSON.stringify(specMeta.specVersion)}, got ${JSON.stringify(loaded.value["specVersion"])}`,
+        );
+      }
+
+      if (suite === "locale-resolution" && loaded.value["aliasMapVersion"] !== specMeta.aliasMapVersion) {
         errors.push(
           `${label}:/aliasMapVersion: expected ${specMeta.aliasMapVersion}, got ${String(loaded.value["aliasMapVersion"])}`,
         );
       }
-    }
 
-    if (suite === "pluralization" && specMeta.cldrVersion !== undefined) {
-      if (loaded.value["cldrVersion"] !== specMeta.cldrVersion) {
+      if (suite === "pluralization" && loaded.value["cldrVersion"] !== specMeta.cldrVersion) {
         errors.push(
           `${label}:/cldrVersion: expected ${JSON.stringify(specMeta.cldrVersion)}, got ${JSON.stringify(loaded.value["cldrVersion"])}`,
         );
