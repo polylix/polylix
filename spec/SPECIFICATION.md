@@ -277,11 +277,11 @@ JSON parsers across languages do **not** guarantee preservation of the original 
 - **JSON floating-point numbers (IEEE 754 binary64):**
   1. Non-finite values (`NaN`, `+Infinity`, `-Infinity`) **MUST** be rejected.
   2. Negative zero (`-0.0`) **MUST** normalize to `"0"`.
-  3. Convert using shortest-round-trip decimal conversion (shortest decimal numeral that parses back to the exact same IEEE 754 binary64 value, ties-to-even).
-  4. Expand any scientific exponent notation (`digits × 10^exp`) into plain ASCII decimal notation:
-     - `exp < 0`: `"0."` + `(|exp| - 1)` zeros + `digits`.
-     - `exp >= len(digits)`: `digits` + `(exp - len(digits) + 1)` zeros.
-     - Otherwise: insert `.` at the corresponding index and strip trailing fractional zeros.
+  3. Convert using shortest-round-trip decimal conversion (shortest decimal numeral that parses back to the exact same IEEE 754 binary64 value, ties-to-even), represented as `sign`, integer digit string `digits` (no decimal point, no leading or trailing zeros), and base-10 integer exponent `exp` such that `value = sign × digits × 10^exp`.
+  4. Expand into plain ASCII decimal notation using `position = len(digits) + exp`:
+     - If `position <= 0`: emit `"0."` + `(-position)` ASCII `'0'`s + `digits` *(e.g., `1.23e-7` → `digits="123", exp=-9, position=-6` → `"0.000000123"`; `1.23e-5` → `digits="123", exp=-7, position=-4` → `"0.0000123"`)*.
+     - Else if `position >= len(digits)`: emit `digits` + `(position - len(digits))` ASCII `'0'`s *(e.g., `1.23e5` → `digits="123", exp=3, position=6` → `"123000"`; `1e21` → `"1000000000000000000000"`)*.
+     - Else (`0 < position < len(digits)`): emit `digits[0:position]` + `"."` + `digits[position:]` *(e.g., `1.23e1` → `digits="123", exp=-1, position=2` → `"12.3"`)*.
 - **JSON integers outside `±(2^53 - 1)`:** Outside guaranteed v0.1 JSON-number range. Callers requiring exact integers outside that range or preserved trailing zeros (`"1.0"`, `"1.00"`) **MUST** pass a **decimal string**.
 
 ---
@@ -321,7 +321,11 @@ Given a `$plural` object, `sourceLocale`, and numeric input `count`:
 
 ### 8.3 CLDR 46 Conformance Obligation
 
-Native runtime libraries **MAY** be used only when they pass the full CLDR 46 conformance suite in `spec/cases/pluralization.json`. Where a runtime ships older data (for example, `golang.org/x/text/feature/plural` on CLDR 32 or PHP builds without current ICU), that implementation **MUST** bundle or code-generate a CLDR 46 cardinal rule table directly from Unicode CLDR 46 data.
+Unicode CLDR 46 cardinal rules are the **normative target**.
+
+The current [`spec/cases/pluralization.json`](cases/pluralization.json) file provides a **minimal baseline subset** (covering `en`, `fr`, and `ar`, exact selectors, negative numbers, and decimal operands). It does **not** exhaustively verify all CLDR 46 locales, categories, or boundary conditions, and passing it alone **MUST NOT** be treated as proof of full CLDR 46 conformance.
+
+Where a runtime ships older data (for example, `golang.org/x/text/feature/plural` on CLDR 32 or PHP builds without current ICU), that implementation **MUST** bundle or code-generate a CLDR 46 cardinal rule table directly from Unicode CLDR 46 data and verify it against generated CLDR 46 test vectors (planned as a follow-up conformance expansion).
 
 ---
 
@@ -375,7 +379,7 @@ The payload conforms to [`schema/payload.schema.json`](schema/payload.schema.jso
 | `payloadVersion` | integer | Yes | Positive integer wire-envelope version (`1` in v0.1). |
 | `locale` | string | Yes | Active canonical locale. |
 | `fallbackLocales` | string[] | Yes | Unique canonical fallback locales in priority order. |
-| `availableLocales` | object[] | Yes | Array of `{ "code": string, "direction": "ltr" \| "rtl" }` with unique canonical codes. |
+| `availableLocales` | object[] | Yes | Array of `{ "code": string, "direction": "ltr" \| "rtl" }` with unique canonical `code` values. Because JSON Schema `uniqueItems` compares whole objects rather than `code` alone, payload loaders **MUST** enforce uniqueness by normalized `code` during semantic validation (rejecting duplicates, even with different `direction` values, with `INVALID_PAYLOAD` / `DUPLICATE_LOCALE`). |
 | `direction` | `"ltr" \| "rtl"` | Yes | Resolved direction of the active `locale` (Section 4.2). |
 | `defaultNamespace` | string | Yes | Default namespace segment for unqualified lookup keys. |
 | `translations` | object | Yes | Map of `canonicalLocale` → `namespace` → `messages` tree. |

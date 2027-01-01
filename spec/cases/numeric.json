@@ -54,6 +54,48 @@
       "expected": { "out": "0.0000001" }
     },
     {
+      "id": "num-float-multi-digit-neg-exp-7",
+      "description": "IEEE 754 binary64 multi-digit significand 1.23e-7 (digits=123, exp=-9, position=-6)",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1.23e-7 },
+      "expected": { "out": "0.000000123" }
+    },
+    {
+      "id": "num-float-multi-digit-neg-exp-5",
+      "description": "IEEE 754 binary64 multi-digit significand 1.23e-5 (digits=123, exp=-7, position=-4)",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1.23e-5 },
+      "expected": { "out": "0.0000123" }
+    },
+    {
+      "id": "num-float-position-zero-boundary",
+      "description": "IEEE 754 binary64 boundary where position == 0 (digits=123, exp=-3)",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1.23e-1 },
+      "expected": { "out": "0.123" }
+    },
+    {
+      "id": "num-float-interior-decimal",
+      "description": "IEEE 754 binary64 interior decimal point (digits=123, exp=-1, position=2)",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1.23e1 },
+      "expected": { "out": "12.3" }
+    },
+    {
+      "id": "num-float-positive-exp",
+      "description": "IEEE 754 binary64 positive exponent padding (digits=123, exp=3, position=6)",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1.23e5 },
+      "expected": { "out": "123000" }
+    },
+    {
+      "id": "num-float-js-exp-boundary",
+      "description": "IEEE 754 binary64 large positive exponent boundary (1e21) expands to plain digits",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1e21 },
+      "expected": { "out": "1000000000000000000000" }
+    },
+    {
       "id": "num-float-negative-zero",
       "description": "IEEE 754 binary64 negative zero normalizes to '0'",
       "context": { "mode": "strict" },

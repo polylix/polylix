@@ -36,7 +36,7 @@
     "availableLocales": {
       "type": "array",
       "minItems": 1,
-      "uniqueItems": true,
+      "description": "Uniqueness by normalized 'code' MUST be enforced by semantic payload validation; JSON Schema uniqueItems only compares whole objects.",
       "items": {
         "type": "object",
         "additionalProperties": false,

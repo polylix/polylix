@@ -12,7 +12,9 @@ ICU MessageFormat can be reconsidered in a future ADR if `select`/gender or nest
 
 ## CLDR 46 Baseline & Runtime Notes
 
-Polylix v0.1 pins cardinal plural rules to **Unicode CLDR 46**. The specification and [`spec/cases/pluralization.json`](../spec/cases/pluralization.json) are authoritative—never a runtime's ambient ICU/OS version.
+Polylix v0.1 pins cardinal plural rules to **Unicode CLDR 46**. The specification defines CLDR 46 as authoritative—never a runtime's ambient ICU/OS version.
+
+> **Note:** [`spec/cases/pluralization.json`](../spec/cases/pluralization.json) currently provides a minimal baseline subset (`en`, `fr`, `ar`, exact selectors, negatives, and decimals). Full generated CLDR 46 conformance vectors will be added in a follow-up conformance milestone.
 
 | Runtime | Consideration |
 |---|---|

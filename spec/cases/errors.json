@@ -53,6 +53,27 @@
       "expectedError": { "code": "INVALID_PAYLOAD" }
     },
     {
+      "id": "err-payload-duplicate-locale-different-direction",
+      "description": "Duplicate canonical locale code in availableLocales with different directions is rejected by semantic validation",
+      "context": { "mode": "lenient" },
+      "input": {
+        "payload": {
+          "specVersion": "0.1.0",
+          "payloadVersion": 1,
+          "locale": "en",
+          "fallbackLocales": [],
+          "availableLocales": [
+            { "code": "en", "direction": "ltr" },
+            { "code": "en", "direction": "rtl" }
+          ],
+          "direction": "ltr",
+          "defaultNamespace": "common",
+          "translations": {}
+        }
+      },
+      "expectedError": { "code": "INVALID_PAYLOAD", "detail": "DUPLICATE_LOCALE" }
+    },
+    {
       "id": "ver-below-min-minor",
       "description": "Artifact minor below declared stable range is rejected",
       "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
