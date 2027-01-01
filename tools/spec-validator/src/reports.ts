@@ -1,4 +1,4 @@
-import { REPORT_SCHEMA_ID, isRecord, loadJson } from "./errors.js";
+import { REPORT_SCHEMA_ID, type SpecMetadata, isRecord, loadJson } from "./errors.js";
 import { casePairKey } from "./cases.js";
 import { type SchemaRegistry, validateAgainstSchema } from "./schemas.js";
 
@@ -10,6 +10,7 @@ export function validateReport(
   reportPath: string,
   registry: SchemaRegistry,
   knownCases: Set<string>,
+  specMeta: SpecMetadata | null,
   errors: string[],
 ): void {
   const label = reportPath.replaceAll("\\", "/");
@@ -27,8 +28,22 @@ export function validateReport(
 
   const summary = loaded.value["summary"];
   const results = loaded.value["results"];
-  if (!isRecord(summary) || !Array.isArray(results)) {
+  const implementation = loaded.value["implementation"];
+  if (!isRecord(summary) || !Array.isArray(results) || !isRecord(implementation)) {
     return;
+  }
+
+  if (specMeta !== null) {
+    if (loaded.value["specVersion"] !== specMeta.specVersion) {
+      errors.push(
+        `${label}:/specVersion: expected ${JSON.stringify(specMeta.specVersion)}, got ${JSON.stringify(loaded.value["specVersion"])}`,
+      );
+    }
+    if (implementation["cldrVersion"] !== specMeta.cldrVersion) {
+      errors.push(
+        `${label}:/implementation/cldrVersion: expected ${JSON.stringify(specMeta.cldrVersion)}, got ${JSON.stringify(implementation["cldrVersion"])}`,
+      );
+    }
   }
 
   const total = summary["total"] as number;

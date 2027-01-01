@@ -40,7 +40,7 @@ function main(): number {
   const { caseCount, knownCases } = validateCaseFiles(registry, specMeta, errors);
 
   if (reportPath !== undefined) {
-    validateReport(reportPath, registry, knownCases, errors);
+    validateReport(reportPath, registry, knownCases, specMeta, errors);
   }
 
   if (errors.length > 0) {
