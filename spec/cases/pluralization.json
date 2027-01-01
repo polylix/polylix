@@ -1,0 +1,105 @@
+{
+  "specVersion": "0.1.0",
+  "cldrVersion": "46",
+  "suite": "pluralization",
+  "cases": [
+    {
+      "id": "plural-en-exact-zero",
+      "description": "Exact selector =0 takes precedence over CLDR category",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:items", "count": 0 },
+      "expected": { "value": "No items", "resolvedLocale": "en", "sourceLocale": "en" }
+    },
+    {
+      "id": "plural-en-exact-negative-one",
+      "description": "Exact selector =-1 matches negative one before CLDR magnitude check",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:items", "count": -1 },
+      "expected": { "value": "Minus one item", "resolvedLocale": "en", "sourceLocale": "en" }
+    },
+    {
+      "id": "plural-en-decimal-string-1-0",
+      "description": "Decimal string '1.0' has v=1 so CLDR 46 selects 'other', not 'one' (exact =1 absent)",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:items", "count": "1.0" },
+      "expected": { "value": "1.0 items", "resolvedLocale": "en", "sourceLocale": "en" }
+    },
+    {
+      "id": "plural-fr-million-many-cldr46",
+      "description": "Under CLDR 46, French 1000000 selects 'many'",
+      "context": {
+        "defaultLocale": "fr",
+        "supportedLocales": ["fr"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["fr/common.json"],
+      "input": { "locale": "fr", "key": "common:items", "count": 1000000 },
+      "expected": { "value": "1000000 d'éléments", "resolvedLocale": "fr", "sourceLocale": "fr" }
+    },
+    {
+      "id": "plural-ar-zero-two-few-many",
+      "description": "Arabic selects 'few' for count 3 under CLDR 46",
+      "context": {
+        "defaultLocale": "ar",
+        "supportedLocales": ["ar"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["ar/common.json"],
+      "input": { "locale": "ar", "key": "common:items", "count": 3 },
+      "expected": { "value": "3 عناصر", "resolvedLocale": "ar", "sourceLocale": "ar" }
+    },
+    {
+      "id": "plural-ar-two",
+      "description": "Arabic selects 'two' for count 2 under CLDR 46",
+      "context": {
+        "defaultLocale": "ar",
+        "supportedLocales": ["ar"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["ar/common.json"],
+      "input": { "locale": "ar", "key": "common:items", "count": 2 },
+      "expected": { "value": "عنصران", "resolvedLocale": "ar", "sourceLocale": "ar" }
+    },
+    {
+      "id": "plural-invalid-input",
+      "description": "Non-numeric plural input halts with INVALID_PLURAL_INPUT in strict mode",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": [],
+        "defaultNamespace": "common",
+        "mode": "strict"
+      },
+      "catalogs": ["en/common.json"],
+      "input": { "locale": "en", "key": "common:items", "count": "many" },
+      "expectedError": { "code": "INVALID_PLURAL_INPUT" }
+    }
+  ]
+}

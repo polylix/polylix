@@ -1,0 +1,154 @@
+{
+  "specVersion": "0.1.0",
+  "aliasMapVersion": 1,
+  "suite": "locale-resolution",
+  "cases": [
+    {
+      "id": "loc-exact-match",
+      "description": "Exact canonical supported locale resolves directly",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr", "fr-CA"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "fr-CA" },
+      "expected": { "resolvedLocale": "fr-CA", "diagnostics": [] }
+    },
+    {
+      "id": "loc-normalize-underscore-casing",
+      "description": "Underscore separator and non-canonical casing normalize to canonical BCP 47 profile form",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "pt-BR", "zh-Hans-CN"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "zh_hans_cn" },
+      "expected": { "resolvedLocale": "zh-Hans-CN", "diagnostics": [] }
+    },
+    {
+      "id": "loc-alias-normalization",
+      "description": "Deprecated language code iw normalizes to he under aliasMapVersion 1",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "he"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "iw" },
+      "expected": { "resolvedLocale": "he", "diagnostics": [] }
+    },
+    {
+      "id": "loc-subtag-parent-match",
+      "description": "Unlisted regional tag falls back to its supported language tag",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "fr-BE" },
+      "expected": { "resolvedLocale": "fr", "diagnostics": [] }
+    },
+    {
+      "id": "loc-absent-uses-default",
+      "description": "Absent requestedLocale resolves to defaultLocale without diagnostics",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": null },
+      "expected": { "resolvedLocale": "en", "diagnostics": [] }
+    },
+    {
+      "id": "loc-unsupported-lenient",
+      "description": "Valid but unsupported locale falls back to defaultLocale with UNSUPPORTED_LOCALE diagnostic",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "de-DE" },
+      "expected": {
+        "resolvedLocale": "en",
+        "diagnostics": [{ "code": "UNSUPPORTED_LOCALE" }]
+      }
+    },
+    {
+      "id": "loc-unsupported-strict",
+      "description": "Valid but unsupported locale halts with UNSUPPORTED_LOCALE in strict mode",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "fr"],
+        "mode": "strict"
+      },
+      "input": { "requestedLocale": "de-DE" },
+      "expectedError": { "code": "UNSUPPORTED_LOCALE" }
+    },
+    {
+      "id": "loc-reject-extension",
+      "description": "Extension subtags (-u-...) are outside Polylix Locale Tag Profile v0.1",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "mode": "strict"
+      },
+      "input": { "requestedLocale": "en-US-u-ca-gregory" },
+      "expectedError": { "code": "INVALID_LOCALE" }
+    },
+    {
+      "id": "loc-reject-private-use",
+      "description": "Private-use subtags (-x-...) are outside Polylix Locale Tag Profile v0.1",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "mode": "strict"
+      },
+      "input": { "requestedLocale": "en-x-custom" },
+      "expectedError": { "code": "INVALID_LOCALE" }
+    },
+    {
+      "id": "loc-reject-duplicate-variant",
+      "description": "Duplicate variant subtags are rejected as INVALID_LOCALE",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "de"],
+        "mode": "strict"
+      },
+      "input": { "requestedLocale": "de-1996-1996" },
+      "expectedError": { "code": "INVALID_LOCALE" }
+    },
+    {
+      "id": "loc-reject-path-traversal",
+      "description": "Path traversal characters are rejected as INVALID_LOCALE",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "mode": "strict"
+      },
+      "input": { "requestedLocale": "../../etc/passwd" },
+      "expectedError": { "code": "INVALID_LOCALE" }
+    },
+    {
+      "id": "loc-collision-supported",
+      "description": "Alias collision in supportedLocales is rejected with DUPLICATE_LOCALE",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en", "he", "iw"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "en" },
+      "expectedError": { "code": "DUPLICATE_LOCALE" }
+    },
+    {
+      "id": "loc-collision-fallback",
+      "description": "Alias collision in fallbackLocales is rejected with DUPLICATE_LOCALE",
+      "context": {
+        "defaultLocale": "en",
+        "supportedLocales": ["en"],
+        "fallbackLocales": ["id", "in"],
+        "mode": "lenient"
+      },
+      "input": { "requestedLocale": "en" },
+      "expectedError": { "code": "DUPLICATE_LOCALE" }
+    }
+  ]
+}

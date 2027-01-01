@@ -1,0 +1,85 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "numeric",
+  "cases": [
+    {
+      "id": "num-decimal-1-raw-operands",
+      "description": "Decimal string '1' preserves v=0, w=0, f=0, t=0",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "1" },
+      "expected": {
+        "operands": { "n": "1", "i": "1", "v": 0, "w": 0, "f": "0", "t": "0" },
+        "norm": "1",
+        "out": "1"
+      }
+    },
+    {
+      "id": "num-decimal-1-0-preserves-trailing-zero",
+      "description": "Decimal string '1.0' preserves v=1 for CLDR while normalizing equality to 1",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "1.0" },
+      "expected": {
+        "operands": { "n": "1.0", "i": "1", "v": 1, "w": 0, "f": "0", "t": "0" },
+        "norm": "1",
+        "out": "1.0"
+      }
+    },
+    {
+      "id": "num-decimal-1-00-preserves-trailing-zeros",
+      "description": "Decimal string '1.00' preserves v=2 for CLDR while normalizing equality to 1",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "1.00" },
+      "expected": {
+        "operands": { "n": "1.00", "i": "1", "v": 2, "w": 0, "f": "00", "t": "0" },
+        "norm": "1",
+        "out": "1.00"
+      }
+    },
+    {
+      "id": "num-decimal-negative-zero",
+      "description": "Negative zero decimal string preserves v=1 in raw operands and normalizes norm/out to '0'",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "-0.0" },
+      "expected": {
+        "operands": { "n": "0.0", "i": "0", "v": 1, "w": 0, "f": "0", "t": "0" },
+        "norm": "0",
+        "out": "0"
+      }
+    },
+    {
+      "id": "num-float-exponent-expansion",
+      "description": "IEEE 754 binary64 value 1e-7 expands to plain decimal without exponent notation",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": 1e-7 },
+      "expected": { "out": "0.0000001" }
+    },
+    {
+      "id": "num-float-negative-zero",
+      "description": "IEEE 754 binary64 negative zero normalizes to '0'",
+      "context": { "mode": "strict" },
+      "input": { "jsonNumber": -0.0 },
+      "expected": { "out": "0" }
+    },
+    {
+      "id": "num-reject-exponent-string",
+      "description": "Exponent notation in decimal strings is rejected",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "1e5" },
+      "expectedError": { "code": "INVALID_PLURAL_INPUT" }
+    },
+    {
+      "id": "num-reject-leading-zero",
+      "description": "Leading zeros in decimal strings are rejected",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "01" },
+      "expectedError": { "code": "INVALID_PLURAL_INPUT" }
+    },
+    {
+      "id": "num-reject-length-over-64",
+      "description": "Decimal string exceeding 64 characters is rejected",
+      "context": { "mode": "strict" },
+      "input": { "decimal": "12345678901234567890123456789012345678.12345678901234567890123456" },
+      "expectedError": { "code": "INVALID_PLURAL_INPUT" }
+    }
+  ]
+}

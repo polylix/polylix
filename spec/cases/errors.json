@@ -1,0 +1,112 @@
+{
+  "specVersion": "0.1.0",
+  "suite": "errors",
+  "cases": [
+    {
+      "id": "err-plural-missing-other",
+      "description": "$plural object without required 'other' key is rejected at load time",
+      "context": { "mode": "lenient" },
+      "input": {
+        "catalog": {
+          "specVersion": "0.1.0",
+          "locale": "en",
+          "namespace": "common",
+          "messages": {
+            "items": { "$plural": { "one": ":count item" } }
+          }
+        }
+      },
+      "expectedError": { "code": "INVALID_PLURAL" }
+    },
+    {
+      "id": "err-plural-duplicate-selector",
+      "description": "Mathematically duplicate selectors (=1 and =1.0) are rejected at load time",
+      "context": { "mode": "lenient" },
+      "input": {
+        "catalog": {
+          "specVersion": "0.1.0",
+          "locale": "en",
+          "namespace": "common",
+          "messages": {
+            "items": { "$plural": { "=1": "One", "=1.0": "Also one", "other": ":count" } }
+          }
+        }
+      },
+      "expectedError": { "code": "INVALID_PLURAL" }
+    },
+    {
+      "id": "err-payload-direction-mismatch",
+      "description": "Top-level payload direction disagreeing with active availableLocales entry is rejected",
+      "context": { "mode": "lenient" },
+      "input": {
+        "payload": {
+          "specVersion": "0.1.0",
+          "payloadVersion": 1,
+          "locale": "ar",
+          "fallbackLocales": ["en"],
+          "availableLocales": [{ "code": "ar", "direction": "ltr" }],
+          "direction": "rtl",
+          "defaultNamespace": "common",
+          "translations": {}
+        }
+      },
+      "expectedError": { "code": "INVALID_PAYLOAD" }
+    },
+    {
+      "id": "ver-below-min-minor",
+      "description": "Artifact minor below declared stable range is rejected",
+      "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
+      "input": { "specVersion": "1.0.0" },
+      "expectedError": { "code": "UNSUPPORTED_VERSION" }
+    },
+    {
+      "id": "ver-exact-min",
+      "description": "Artifact matching exact minimum of range is compatible",
+      "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
+      "input": { "specVersion": "1.1.0" },
+      "expected": { "compatible": true }
+    },
+    {
+      "id": "ver-patch-compatible",
+      "description": "Patch release within compatible minor range is compatible",
+      "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
+      "input": { "specVersion": "1.2.9" },
+      "expected": { "compatible": true }
+    },
+    {
+      "id": "ver-exact-max-exclusive",
+      "description": "Artifact at exclusive upper bound is rejected",
+      "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
+      "input": { "specVersion": "1.4.0" },
+      "expectedError": { "code": "UNSUPPORTED_VERSION" }
+    },
+    {
+      "id": "ver-above-major",
+      "description": "Artifact with higher major version is rejected",
+      "context": { "specVersionRange": ">=1.1.0 <1.4.0" },
+      "input": { "specVersion": "2.0.0" },
+      "expectedError": { "code": "UNSUPPORTED_VERSION" }
+    },
+    {
+      "id": "ver-pre1-same-minor-patch",
+      "description": "Pre-1.0 patch bump within same minor is compatible",
+      "context": { "specVersionRange": ">=0.1.0 <0.2.0" },
+      "input": { "specVersion": "0.1.3" },
+      "expected": { "compatible": true }
+    },
+    {
+      "id": "ver-pre1-next-minor",
+      "description": "Pre-1.0 next minor version is rejected",
+      "context": { "specVersionRange": ">=0.1.0 <0.2.0" },
+      "input": { "specVersion": "0.2.0" },
+      "expectedError": { "code": "UNSUPPORTED_VERSION" }
+    },
+    {
+      "id": "ver-payload-unsupported",
+      "description": "Unknown payloadVersion is rejected with UNSUPPORTED_VERSION",
+      "context": { "supportedPayloadVersions": [1] },
+      "input": { "payloadVersion": 2 },
+      "expectedError": { "code": "UNSUPPORTED_VERSION" }
+    }
+  ]
+}

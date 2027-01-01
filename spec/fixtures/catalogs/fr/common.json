@@ -1,0 +1,16 @@
+{
+  "specVersion": "0.1.0",
+  "locale": "fr",
+  "namespace": "common",
+  "messages": {
+    "greeting": "Bonjour, :name !",
+    "shared_fr": "De fr",
+    "items": {
+      "$plural": {
+        "one": ":count élément",
+        "many": ":count d'éléments",
+        "other": ":count éléments"
+      }
+    }
+  }
+}

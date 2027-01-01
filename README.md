@@ -26,7 +26,7 @@ Polylix aims to eliminate that drift by defining **one shared localization speci
 Polylix uses a single development monorepo:
 
 ```text
-Shared Specification & Conformance Fixtures (planned under spec/)
+Shared Specification & Conformance Fixtures (spec/)
                         │
         ┌───────────────┼───────────────┬───────────────┐
         ▼               ▼               ▼               ▼
