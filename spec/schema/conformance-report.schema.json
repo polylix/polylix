@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polylix.dev/spec/0.1.0/conformance-report.schema.json",
+  "title": "Polylix Conformance Report",
+  "description": "Schema for the machine-readable JSON report emitted by Polylix runtime conformance runners.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "implementation",
+    "summary",
+    "results"
+  ],
+  "properties": {
+    "specVersion": {
+      "$ref": "catalog.schema.json#/$defs/semver"
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "package",
+        "version",
+        "specVersionRange",
+        "supportedPayloadVersions",
+        "cldrVersion"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": [
+            "php",
+            "rust",
+            "go",
+            "javascript"
+          ]
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specVersionRange": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supportedPayloadVersions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "cldrVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "total is the number of cases included in this run after any filtering (--suite / --case), not necessarily all cases in the repository.",
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "skipped"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "id",
+        "status",
+        "durationMs"
+      ],
+      "properties": {
+        "suite": {
+          "$ref": "case-file.schema.json#/$defs/suiteName"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "skip"
+          ]
+        },
+        "durationMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {},
+        "actual": {}
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "fail",
+              "skip"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "message"
+        ]
+      }
+    }
+  }
+}

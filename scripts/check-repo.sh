@@ -27,6 +27,13 @@ required_files=(
   "package.json"
   "docs/decisions/0001-monorepo.md"
   "docs/decisions/0002-shared-specification.md"
+  "spec/RUNNER_CONTRACT.md"
+  "spec/schema/case-file.schema.json"
+  "spec/schema/conformance-report.schema.json"
+  "tools/spec-validator/package.json"
+  "tools/spec-validator/package-lock.json"
+  "tools/spec-validator/tsconfig.json"
+  "tools/spec-validator/src/index.ts"
 )
 
 for file in "${required_files[@]}"; do
@@ -60,7 +67,7 @@ validate_json() {
 
 while IFS= read -r -d '' json_file; do
   validate_json "$json_file"
-done < <(find . -not -path './.git/*' -not -path './node_modules/*' -not -path './vendor/*' -not -path './target/*' -type f -name '*.json' -print0)
+done < <(find . -not -path './.git/*' -not -path '*/node_modules/*' -not -path '*/dist/*' -not -path './vendor/*' -not -path './target/*' -type f -name '*.json' -print0)
 
 # Validate shell script syntax
 while IFS= read -r -d '' sh_file; do
